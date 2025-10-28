@@ -56,3 +56,4 @@
 ## New Features
 - [x] Add additional devices to seed data: washing machine, OSIM massage chair, Samsung TV, Prism TV, Sound System, Karaoke Set, Disco Lights, Ambient Lights, Main Fridge, Bar Fridge, Wine Cooler, AlienWare Gaming PC, Water Heater, Macbook Pro Laptop, LG Gram Laptop, Wifi Router, NetGear access point, Induction Cooker Heater, Air Purifier, Portable Air Conditioner, Phone Chargers
 - [x] Add "Reset Demo Data" button to clear existing devices and recreate with full device list
+- [x] Make "Create Demo Data" automatically reset existing devices instead of requiring separate reset button

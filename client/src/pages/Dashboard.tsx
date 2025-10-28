@@ -11,22 +11,15 @@ export default function Dashboard() {
   const { data: preferences } = trpc.preferences.get.useQuery();
   
   const seedMutation = trpc.seed.createDemo.useMutation({
-    onSuccess: () => {
-      toast.success("Demo data created! Refresh to see your devices.");
+    onSuccess: (data) => {
+      const message = data.devicesDeleted > 0 
+        ? `Reset complete! ${data.devicesDeleted} devices removed, ${data.devicesCreated} new devices created.`
+        : `Demo data created! ${data.devicesCreated} devices added.`;
+      toast.success(message);
       window.location.reload();
     },
     onError: (error) => {
       toast.error(`Failed to create demo data: ${error.message}`);
-    }
-  });
-
-  const resetMutation = trpc.seed.resetDemo.useMutation({
-    onSuccess: (data) => {
-      toast.success(`Reset complete! ${data.devicesDeleted} devices removed, ${data.devicesCreated} new devices created.`);
-      window.location.reload();
-    },
-    onError: (error) => {
-      toast.error(`Failed to reset demo data: ${error.message}`);
     }
   });
 
@@ -44,12 +37,11 @@ export default function Dashboard() {
   };
 
   const handleCreateDemo = () => {
-    seedMutation.mutate();
-  };
-
-  const handleResetDemo = () => {
-    if (confirm("This will delete all existing devices and create 27 new demo devices. Continue?")) {
-      resetMutation.mutate();
+    const message = hasDevices
+      ? "This will reset all devices and create 27 new demo devices. Continue?"
+      : "This will create 27 demo devices. Continue?";
+    if (confirm(message)) {
+      seedMutation.mutate();
     }
   };
 
@@ -84,10 +76,10 @@ export default function Dashboard() {
               Create demo devices to explore the Smart Energy AI system
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex gap-3">
+          <CardContent>
             <Button onClick={handleCreateDemo} disabled={seedMutation.isPending}>
               {seedMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Create Demo Data
+              Create Demo Data (27 Devices)
             </Button>
           </CardContent>
         </Card>
@@ -186,11 +178,11 @@ export default function Dashboard() {
               </Link>
               <Button 
                 variant="outline"
-                onClick={handleResetDemo}
-                disabled={resetMutation.isPending}
+                onClick={handleCreateDemo}
+                disabled={seedMutation.isPending}
               >
-                {resetMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Reset Demo Data
+                {seedMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Reset Demo Data (27 Devices)
               </Button>
             </CardContent>
           </Card>

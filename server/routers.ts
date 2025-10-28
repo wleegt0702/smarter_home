@@ -163,9 +163,18 @@ export const appRouter = router({
   seed: router({
     createDemo: protectedProcedure
       .mutation(async ({ ctx }) => {
+        const { getUserDevices, deleteDevice } = await import('./db');
         const { seedDemoData } = await import('./seedData');
+        
+        // Delete all existing devices first
+        const existingDevices = await getUserDevices(ctx.user.id);
+        for (const device of existingDevices) {
+          await deleteDevice(device.id);
+        }
+        
+        // Create new demo data
         const devices = await seedDemoData(ctx.user.id);
-        return { success: true, devicesCreated: devices.length };
+        return { success: true, devicesCreated: devices.length, devicesDeleted: existingDevices.length };
       }),
     resetDemo: protectedProcedure
       .mutation(async ({ ctx }) => {
