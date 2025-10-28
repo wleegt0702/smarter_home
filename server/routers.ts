@@ -239,6 +239,14 @@ export const appRouter = router({
         peakHoursEnd: z.string().optional(),
         autoOptimization: z.number().optional(),
         comfortPriority: z.number().optional(),
+        // Smart automation fields
+        targetAcTemp: z.number().optional(),
+        arriveHomeTime: z.string().optional(),
+        preCoolingEnabled: z.number().optional(),
+        autoLightingEnabled: z.number().optional(),
+        latitude: z.string().optional(),
+        longitude: z.string().optional(),
+        occupancyDetection: z.number().optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         const { upsertUserPreferences, getUserPreferences } = await import('./db');

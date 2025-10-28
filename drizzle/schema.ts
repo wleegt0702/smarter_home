@@ -107,6 +107,15 @@ export const userPreferences = mysqlTable("userPreferences", {
   peakHoursEnd: varchar("peakHoursEnd", { length: 5 }).default("22:00").notNull(),
   autoOptimization: int("autoOptimization").default(1).notNull(), // 1 = enabled, 0 = disabled
   comfortPriority: int("comfortPriority").default(50).notNull(), // 0-100, higher = prioritize comfort over savings
+  // Smart AC automation
+  targetAcTemp: int("targetAcTemp").default(24).notNull(), // Target AC temperature in Celsius (max 27)
+  arriveHomeTime: varchar("arriveHomeTime", { length: 5 }).default("18:00").notNull(), // HH:MM format
+  preCoolingEnabled: int("preCoolingEnabled").default(1).notNull(), // 1 = enabled, 0 = disabled
+  // Smart lighting automation
+  autoLightingEnabled: int("autoLightingEnabled").default(1).notNull(), // 1 = enabled, 0 = disabled
+  latitude: varchar("latitude", { length: 20 }).default("1.3521"), // Singapore default
+  longitude: varchar("longitude", { length: 20 }).default("103.8198"), // Singapore default
+  occupancyDetection: int("occupancyDetection").default(1).notNull(), // 1 = enabled, 0 = disabled
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

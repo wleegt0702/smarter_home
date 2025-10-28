@@ -10,6 +10,7 @@ import Devices from "./pages/Devices";
 import Schedules from "./pages/Schedules";
 import Agents from "./pages/Agents";
 import Settings from "./pages/Settings";
+import Automation from "./pages/Automation";
 
 function Router() {
   return (
@@ -19,8 +20,8 @@ function Router() {
         <Route path="/devices" component={Devices} />
         <Route path="/schedules" component={Schedules} />
         <Route path="/agents" component={Agents} />
+        <Route path="/automation" component={Automation} />
         <Route path="/settings" component={Settings} />
-        <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>
     </DashboardLayout>

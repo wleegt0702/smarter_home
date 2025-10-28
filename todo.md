@@ -67,3 +67,10 @@
 - [x] Implement month-on-month comparison showing cost and emission improvements
 - [x] Add environmental impact metrics (trees equivalent, car miles, etc)
 - [x] Create trend charts showing monthly improvements over 3-month period
+- [x] Add air-con temperature control interface with LLM-suggested optimal temperature (below 27°C)
+- [x] Implement pre-cooling timer to turn on AC before user arrives home from work
+- [x] Add "arrive home time" setting for automatic AC scheduling
+- [x] Integrate sunrise/sunset API to fetch real-time data
+- [x] Implement AI-powered smart lighting based on sunrise/sunset times
+- [x] Add occupancy detection logic - only turn on lights if someone's home
+- [x] Create Automation tab in navigation for smart home controls

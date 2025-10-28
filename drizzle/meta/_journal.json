@@ -15,6 +15,13 @@
       "when": 1761632934483,
       "tag": "0001_right_bromley",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1761669967765,
+      "tag": "0002_light_frog_thor",
+      "breakpoints": true
     }
   ]
 }
