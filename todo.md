@@ -49,3 +49,6 @@
 - [ ] Create first checkpoint with working MVP
 - [ ] Prepare deployment documentation
 - [ ] Add README with setup instructions
+
+## Bugs to Fix
+- [x] Fix preferences query returning undefined for new users - ensure default preferences are created

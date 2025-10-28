@@ -173,8 +173,24 @@ export const appRouter = router({
   preferences: router({
     get: protectedProcedure
       .query(async ({ ctx }) => {
-        const { getUserPreferences } = await import('./db');
-        return getUserPreferences(ctx.user.id);
+        const { getUserPreferences, upsertUserPreferences } = await import('./db');
+        let prefs = await getUserPreferences(ctx.user.id);
+        
+        // Create default preferences if they don't exist
+        if (!prefs) {
+          await upsertUserPreferences({
+            userId: ctx.user.id,
+            peakHourRate: 30,
+            offPeakHourRate: 15,
+            peakHoursStart: "18:00",
+            peakHoursEnd: "22:00",
+            autoOptimization: 1,
+            comfortPriority: 50
+          });
+          prefs = await getUserPreferences(ctx.user.id);
+        }
+        
+        return prefs;
       }),
     update: protectedProcedure
       .input(z.object({
