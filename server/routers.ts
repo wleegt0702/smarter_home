@@ -208,6 +208,24 @@ export const appRouter = router({
       }),
   }),
 
+  // Weather and Air Quality
+  weather: router({ airQuality: publicProcedure
+      .query(async () => {
+        const { getPSI } = await import('./weatherService');
+        return getPSI();
+      }),
+    current: publicProcedure
+      .query(async () => {
+        const { getWeather } = await import('./weatherService');
+        return getWeather();
+      }),
+    sunTimes: publicProcedure
+      .query(async () => {
+        const { getSunTimes } = await import('./weatherService');
+        return getSunTimes();
+      }),
+  }),
+
   // User preferences
   preferences: router({
     get: protectedProcedure
@@ -247,6 +265,8 @@ export const appRouter = router({
         latitude: z.string().optional(),
         longitude: z.string().optional(),
         occupancyDetection: z.number().optional(),
+        autoPurifierEnabled: z.number().optional(),
+        airQualityThreshold: z.number().optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         const { upsertUserPreferences, getUserPreferences } = await import('./db');

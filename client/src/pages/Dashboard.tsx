@@ -1,7 +1,7 @@
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Zap, TrendingDown, Bot, Sparkles, Loader2, Leaf, TrendingUp, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { Zap, TrendingDown, Bot, Sparkles, Loader2, Leaf, TrendingUp, ArrowUpRight, ArrowDownRight, Cloud, Droplets, Wind } from "lucide-react";
 import { Link } from "wouter";
 import { toast } from "sonner";
 
@@ -11,6 +11,8 @@ export default function Dashboard() {
   const { data: energyStats } = trpc.energy.stats.useQuery({ days: 30 });
   const { data: monthlyComparison } = trpc.energy.monthlyComparison.useQuery();
   const { data: preferences } = trpc.preferences.get.useQuery();
+  const { data: airQuality } = trpc.weather.airQuality.useQuery();
+  const { data: weather } = trpc.weather.current.useQuery();
   
   const seedMutation = trpc.seed.createDemo.useMutation({
     onSuccess: (data) => {
@@ -149,6 +151,70 @@ export default function Dashboard() {
               </CardContent>
             </Card>
           </div>
+
+          {/* Environmental Conditions */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Environmental Conditions</CardTitle>
+              <CardDescription>
+                Real-time air quality and weather for Singapore
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="flex items-start gap-3">
+                  <Wind className="h-5 w-5 text-muted-foreground mt-1" />
+                  <div>
+                    <p className="text-sm font-medium">Air Quality</p>
+                    <div className="flex items-baseline gap-2 mt-1">
+                      <span className="text-2xl font-bold">{airQuality?.psi.national || '--'}</span>
+                      <span className="text-sm text-muted-foreground">PSI</span>
+                    </div>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className={`text-xs font-medium px-2 py-0.5 rounded ${
+                        airQuality?.status === 'Good' ? 'bg-green-100 text-green-800' :
+                        airQuality?.status === 'Moderate' ? 'bg-yellow-100 text-yellow-800' :
+                        airQuality?.status === 'Unhealthy' ? 'bg-orange-100 text-orange-800' :
+                        'bg-red-100 text-red-800'
+                      }`}>
+                        {airQuality?.status || 'Loading...'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Cloud className="h-5 w-5 text-muted-foreground mt-1" />
+                  <div>
+                    <p className="text-sm font-medium">Temperature</p>
+                    <div className="flex items-baseline gap-2 mt-1">
+                      <span className="text-2xl font-bold">{weather?.temperature || '--'}</span>
+                      <span className="text-sm text-muted-foreground">°C</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {weather?.forecast || 'Loading...'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Droplets className="h-5 w-5 text-muted-foreground mt-1" />
+                  <div>
+                    <p className="text-sm font-medium">Humidity</p>
+                    <div className="flex items-baseline gap-2 mt-1">
+                      <span className="text-2xl font-bold">{weather?.humidity || '--'}</span>
+                      <span className="text-sm text-muted-foreground">%</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {airQuality?.status === 'Unhealthy' || airQuality?.status === 'Very Unhealthy' || airQuality?.status === 'Hazardous'
+                        ? 'Air purifier recommended'
+                        : 'Air quality good'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Quick Actions */}
           <Card>

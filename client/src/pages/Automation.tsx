@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Thermometer, Sun, Moon, Home, Clock, Sparkles, Loader2 } from "lucide-react";
+import { Thermometer, Sun, Moon, Home, Clock, Sparkles, Loader2, Wind, AlertTriangle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 
@@ -25,6 +25,12 @@ export default function Automation() {
   const [autoLightingEnabled, setAutoLightingEnabled] = useState(true);
   const [occupancyDetection, setOccupancyDetection] = useState(true);
   const [sunriseSunset, setSunriseSunset] = useState<{ sunrise: string; sunset: string } | null>(null);
+  const [autoPurifierEnabled, setAutoPurifierEnabled] = useState(true);
+  const [airQualityThreshold, setAirQualityThreshold] = useState(50);
+
+  const { data: airQuality } = trpc.weather.airQuality.useQuery();
+  const { data: weather } = trpc.weather.current.useQuery();
+  const { data: sunTimes } = trpc.weather.sunTimes.useQuery();
 
   useEffect(() => {
     if (preferences) {
@@ -33,9 +39,8 @@ export default function Automation() {
       setPreCoolingEnabled(preferences.preCoolingEnabled === 1);
       setAutoLightingEnabled(preferences.autoLightingEnabled === 1);
       setOccupancyDetection(preferences.occupancyDetection === 1);
-
-      // Fetch sunrise/sunset data
-      fetchSunriseSunset(preferences.latitude || "1.3521", preferences.longitude || "103.8198");
+      setAutoPurifierEnabled(preferences.autoPurifierEnabled === 1);
+      setAirQualityThreshold(preferences.airQualityThreshold || 50);
     }
   }, [preferences]);
 
@@ -75,6 +80,8 @@ export default function Automation() {
       preCoolingEnabled: preCoolingEnabled ? 1 : 0,
       autoLightingEnabled: autoLightingEnabled ? 1 : 0,
       occupancyDetection: occupancyDetection ? 1 : 0,
+      autoPurifierEnabled: autoPurifierEnabled ? 1 : 0,
+      airQualityThreshold: airQualityThreshold,
     });
   };
 
@@ -190,6 +197,146 @@ export default function Automation() {
         </CardContent>
       </Card>
 
+      {/* Smart Air Quality Control */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <Wind className="h-5 w-5 text-purple-600" />
+            <CardTitle>Smart Air Quality Control</CardTitle>
+          </div>
+          <CardDescription>
+            Automatic air purifier control based on Singapore's real-time PSI/PM2.5 readings
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {/* Current Air Quality */}
+          <div className="p-4 rounded-lg border bg-muted/50">
+            <div className="grid gap-4 md:grid-cols-3">
+              <div>
+                <p className="text-sm text-muted-foreground mb-1">Current PSI</p>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-3xl font-bold">{airQuality?.psi.national || '--'}</span>
+                  <span className={`text-xs font-medium px-2 py-1 rounded ${
+                    airQuality?.status === 'Good' ? 'bg-green-100 text-green-800' :
+                    airQuality?.status === 'Moderate' ? 'bg-yellow-100 text-yellow-800' :
+                    airQuality?.status === 'Unhealthy' ? 'bg-orange-100 text-orange-800' :
+                    'bg-red-100 text-red-800'
+                  }`}>
+                    {airQuality?.status || 'Loading...'}
+                  </span>
+                </div>
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground mb-1">PM2.5 Level</p>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-3xl font-bold">{airQuality?.pm25.central || '--'}</span>
+                  <span className="text-sm text-muted-foreground">μg/m³</span>
+                </div>
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground mb-1">Temperature</p>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-3xl font-bold">{weather?.temperature || '--'}</span>
+                  <span className="text-sm text-muted-foreground">°C</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Auto Purifier Settings */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between p-4 rounded-lg border bg-muted/50">
+              <div className="space-y-1">
+                <span className="font-medium">Auto Air Purifier</span>
+                <p className="text-sm text-muted-foreground">
+                  Automatically turn on purifier when air quality is poor
+                </p>
+              </div>
+              <Switch
+                checked={autoPurifierEnabled}
+                onCheckedChange={setAutoPurifierEnabled}
+              />
+            </div>
+
+            {autoPurifierEnabled && (
+              <div className="space-y-2">
+                <Label htmlFor="airQualityThreshold">PSI Threshold</Label>
+                <div className="flex items-center gap-4">
+                  <Input
+                    id="airQualityThreshold"
+                    type="number"
+                    min="0"
+                    max="300"
+                    value={airQualityThreshold}
+                    onChange={(e) => setAirQualityThreshold(Number(e.target.value))}
+                    className="w-24"
+                  />
+                  <span className="text-sm text-muted-foreground">
+                    Turn on purifier when PSI exceeds this value
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Recommended: 50 (Moderate) or 100 (Unhealthy)
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Health Advisory */}
+          {airQuality && airQuality.psi.national > 50 && (
+            <div className={`p-4 rounded-lg ${
+              airQuality.status === 'Unhealthy' || airQuality.status === 'Very Unhealthy' || airQuality.status === 'Hazardous'
+                ? 'bg-red-50 dark:bg-red-950'
+                : 'bg-yellow-50 dark:bg-yellow-950'
+            }`}>
+              <div className="flex items-start gap-3">
+                <AlertTriangle className={`h-5 w-5 mt-0.5 ${
+                  airQuality.status === 'Unhealthy' || airQuality.status === 'Very Unhealthy' || airQuality.status === 'Hazardous'
+                    ? 'text-red-600'
+                    : 'text-yellow-600'
+                }`} />
+                <div>
+                  <p className={`font-medium ${
+                    airQuality.status === 'Unhealthy' || airQuality.status === 'Very Unhealthy' || airQuality.status === 'Hazardous'
+                      ? 'text-red-900 dark:text-red-100'
+                      : 'text-yellow-900 dark:text-yellow-100'
+                  }`}>
+                    Health Advisory
+                  </p>
+                  <p className={`text-sm mt-1 ${
+                    airQuality.status === 'Unhealthy' || airQuality.status === 'Very Unhealthy' || airQuality.status === 'Hazardous'
+                      ? 'text-red-800 dark:text-red-200'
+                      : 'text-yellow-800 dark:text-yellow-200'
+                  }`}>
+                    {airQuality.healthAdvice}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* AI Recommendation */}
+          {autoPurifierEnabled && airQuality && (
+            <div className="p-4 bg-purple-50 dark:bg-purple-950 rounded-lg">
+              <div className="flex items-start gap-3">
+                <Sparkles className="h-5 w-5 text-purple-600 mt-0.5" />
+                <div>
+                  <p className="font-medium text-purple-900 dark:text-purple-100">
+                    AI Air Quality Management
+                  </p>
+                  <p className="text-sm text-purple-800 dark:text-purple-200 mt-1">
+                    {airQuality.psi.national > airQualityThreshold
+                      ? `Current PSI (${airQuality.psi.national}) exceeds your threshold (${airQualityThreshold}). Air purifier will be turned on automatically${occupancyDetection ? ' when someone is home' : ''}.`
+                      : `Air quality is currently good (PSI: ${airQuality.psi.national}). Air purifier will remain off to save energy.`
+                    }
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Smart Lighting */}
       <Card>
         <CardHeader>
@@ -228,14 +375,14 @@ export default function Automation() {
             />
           </div>
 
-          {sunriseSunset && autoLightingEnabled && (
+          {sunTimes && autoLightingEnabled && (
             <div className="grid gap-4 md:grid-cols-2">
               <div className="p-4 rounded-lg border">
                 <div className="flex items-center gap-2 mb-2">
                   <Sun className="h-4 w-4 text-yellow-600" />
                   <span className="font-medium">Sunrise</span>
                 </div>
-                <p className="text-2xl font-bold">{sunriseSunset.sunrise}</p>
+                <p className="text-2xl font-bold">{sunTimes.sunrise}</p>
                 <p className="text-sm text-muted-foreground mt-1">
                   Lights will turn off automatically
                 </p>
@@ -246,7 +393,7 @@ export default function Automation() {
                   <Moon className="h-4 w-4 text-blue-600" />
                   <span className="font-medium">Sunset</span>
                 </div>
-                <p className="text-2xl font-bold">{sunriseSunset.sunset}</p>
+                <p className="text-2xl font-bold">{sunTimes.sunset}</p>
                 <p className="text-sm text-muted-foreground mt-1">
                   {occupancyDetection 
                     ? "Lights will turn on if someone is home"
@@ -266,8 +413,8 @@ export default function Automation() {
                     AI Smart Lighting
                   </p>
                   <p className="text-sm text-yellow-800 dark:text-yellow-200 mt-1">
-                    The AI will automatically adjust lighting schedules based on sunrise ({sunriseSunset?.sunrise || 'loading...'}) 
-                    and sunset ({sunriseSunset?.sunset || 'loading...'}) times.
+                    The AI will automatically adjust lighting schedules based on sunrise ({sunTimes?.sunrise || 'loading...'}) 
+                    and sunset ({sunTimes?.sunset || 'loading...'}) times.
                     {occupancyDetection && " Lights will only activate when occupancy is detected to save energy."}
                   </p>
                 </div>

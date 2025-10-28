@@ -116,6 +116,9 @@ export const userPreferences = mysqlTable("userPreferences", {
   latitude: varchar("latitude", { length: 20 }).default("1.3521"), // Singapore default
   longitude: varchar("longitude", { length: 20 }).default("103.8198"), // Singapore default
   occupancyDetection: int("occupancyDetection").default(1).notNull(), // 1 = enabled, 0 = disabled
+  // Smart air quality automation
+  autoPurifierEnabled: int("autoPurifierEnabled").default(1).notNull(), // 1 = enabled, 0 = disabled
+  airQualityThreshold: int("airQualityThreshold").default(50).notNull(), // PSI threshold to turn on purifier
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

@@ -85,3 +85,16 @@
 - [x] Show performance metrics (response time, optimization quality, comfort score)
 - [x] Add recommendation system to suggest best LLM based on net savings
 - [x] Create tabbed visualization for simulation results (savings, environment, performance)
+
+## Air Quality & Weather Integration
+- [x] Integrate Singapore NEA API for real-time PSI/PM2.5 air quality data
+- [x] Add weather API for temperature, humidity, and weather forecast
+- [x] Create Environmental Conditions card on Dashboard showing air quality, temp, humidity, weather
+- [x] Add Smart Air Quality Control section to Automation tab
+- [x] Implement auto-purifier control based on PSI threshold settings
+- [x] Add air quality threshold configuration (turn on purifier when PSI > X)
+- [x] Add color-coded air quality indicators (Good/Moderate/Unhealthy/Very Unhealthy/Hazardous)
+- [x] Integrate occupancy detection with air purifier (don't run when nobody's home)
+- [x] Add weather forecast display for Singapore
+- [x] Display sunrise/sunset times from API for smart lighting control
+- [x] Add health advisory messages based on air quality status
