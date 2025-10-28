@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { APP_LOGO, APP_TITLE, getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, Zap, Calendar, Bot, Sparkles, Settings as SettingsIcon } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, Zap, Calendar, Bot, Sparkles, BarChart3, Settings as SettingsIcon } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -33,6 +33,7 @@ const menuItems = [
   { icon: Calendar, label: "Schedules", path: "/schedules" },
   { icon: Bot, label: "AI Agents", path: "/agents" },
   { icon: Sparkles, label: "Automation", path: "/automation" },
+  { icon: BarChart3, label: "Simulation", path: "/simulation" },
   { icon: SettingsIcon, label: "Settings", path: "/settings" },
 ];
 

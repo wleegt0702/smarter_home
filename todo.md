@@ -74,3 +74,14 @@
 - [x] Implement AI-powered smart lighting based on sunrise/sunset times
 - [x] Add occupancy detection logic - only turn on lights if someone's home
 - [x] Create Automation tab in navigation for smart home controls
+
+## LLM Simulation & Comparison Features
+- [x] Create Simulation tab in navigation for multi-LLM comparison
+- [x] Add LLM model selection interface (GPT-4o, GPT-4.1-mini, GPT-3.5-turbo)
+- [x] Implement simulation engine that runs optimization with different LLMs
+- [x] Create side-by-side comparison view showing cost savings for each model
+- [x] Add carbon emission comparison across different LLM models
+- [x] Display LLM API cost vs energy savings ROI calculation
+- [x] Show performance metrics (response time, optimization quality, comfort score)
+- [x] Add recommendation system to suggest best LLM based on net savings
+- [x] Create tabbed visualization for simulation results (savings, environment, performance)
