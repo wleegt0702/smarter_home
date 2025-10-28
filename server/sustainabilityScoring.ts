@@ -180,10 +180,10 @@ export function generateSustainabilityReport(
 **Score: ${score.score}/100**
 
 ### Energy Performance
-- Total Consumption: ${metrics.totalEnergyKwh.toFixed(1)} kWh
-- Monthly Cost: $${metrics.totalCost.toFixed(2)}
-- Carbon Emissions: ${metrics.carbonEmissionKg.toFixed(1)} kg CO₂
-- Peak Usage: ${metrics.peakUsagePercent.toFixed(0)}%
+- Total Consumption: ${Number(metrics.totalEnergyKwh).toFixed(1)} kWh
+- Monthly Cost: $${Number(metrics.totalCost).toFixed(2)}
+- Carbon Emissions: ${Number(metrics.carbonEmissionKg).toFixed(1)} kg CO₂
+- Peak Usage: ${Number(metrics.peakUsagePercent).toFixed(0)}%
 
 ### Benchmark Comparison
 - vs Average Household: ${score.benchmarkComparison.vsAverage > 0 ? '+' : ''}${score.benchmarkComparison.vsAverage}%

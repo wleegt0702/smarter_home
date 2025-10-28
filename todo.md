@@ -117,3 +117,6 @@
 - [ ] Create Push Notifications system for real-time alerts
 - [ ] Add notifications for high consumption events
 - [ ] Add notifications for poor air quality alerts
+
+## Bugs to Fix
+- [x] Fix totalCost.toFixed error in sustainability report generation
