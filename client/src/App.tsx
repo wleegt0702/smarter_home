@@ -12,6 +12,7 @@ import Agents from "./pages/Agents";
 import Settings from "./pages/Settings";
 import Automation from "./pages/Automation";
 import Simulation from "./pages/Simulation";
+import Insights from "./pages/Insights";
 
 function Router() {
   return (
@@ -23,6 +24,7 @@ function Router() {
         <Route path="/agents" component={Agents} />
         <Route path="/automation" component={Automation} />
         <Route path="/simulation" component={Simulation} />
+      <Route path="/insights" component={Insights} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>

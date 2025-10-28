@@ -102,3 +102,18 @@
 ## UI Updates
 - [x] Change GPT-4.1-mini to Claude in Simulation page
 - [x] Change GPT-3.5 Turbo to DeepSeek in Simulation page
+
+## Innovation Features
+- [x] Implement Sustainability Scoring system (A+ to F rating based on energy efficiency)
+- [x] Add personalized improvement recommendations for sustainability score
+- [x] Create AI-Powered Anomaly Detection for unusual consumption patterns
+- [x] Add smart alerts for devices left on accidentally
+- [x] Implement phantom load detection (standby power waste)
+- [x] Add Export Reports functionality (Markdown) for energy data
+- [ ] Integrate Dynamic Pricing for real-time electricity rates
+- [ ] Add auto-shifting of high-power tasks to cheapest hours
+- [ ] Implement Energy Savings Goals with monthly targets
+- [ ] Add progress tracking dashboard for savings goals
+- [ ] Create Push Notifications system for real-time alerts
+- [ ] Add notifications for high consumption events
+- [ ] Add notifications for poor air quality alerts

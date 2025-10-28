@@ -226,6 +226,88 @@ export const appRouter = router({
       }),
   }),
 
+  // Sustainability & Anomalies
+  sustainability: router({
+    getScore: protectedProcedure
+      .query(async ({ ctx }) => {
+        const { getEnergyStats, getUserDevices } = await import('./db');
+        const { calculateSustainabilityScore } = await import('./sustainabilityScoring');
+        
+        const endDate = new Date();
+        const startDate = new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000);
+        const stats = await getEnergyStats(ctx.user.id, startDate, endDate);
+        const devices = await getUserDevices(ctx.user.id);
+        
+        const activeDevices = devices.filter(d => d.status === 'on').length;
+        
+        return calculateSustainabilityScore({
+          totalEnergyKwh: stats.totalKwh,
+          totalCost: stats.totalCost,
+          carbonEmissionKg: stats.carbonEmissionKg,
+          peakUsagePercent: 0, // TODO: Calculate from peak hour data
+          deviceCount: devices.length,
+          activeDeviceCount: activeDevices,
+        });
+      }),
+    getReport: protectedProcedure
+      .query(async ({ ctx }) => {
+        const { getEnergyStats, getUserDevices } = await import('./db');
+        const { calculateSustainabilityScore, generateSustainabilityReport } = await import('./sustainabilityScoring');
+        
+        const endDate = new Date();
+        const startDate = new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000);
+        const stats = await getEnergyStats(ctx.user.id, startDate, endDate);
+        const devices = await getUserDevices(ctx.user.id);
+        
+        const activeDevices = devices.filter(d => d.status === 'on').length;
+        const metrics = {
+          totalEnergyKwh: stats.totalKwh,
+          totalCost: stats.totalCost,
+          carbonEmissionKg: stats.carbonEmissionKg,
+          peakUsagePercent: 0, // TODO: Calculate from peak hour data
+          deviceCount: devices.length,
+          activeDeviceCount: activeDevices,
+        };
+        
+        const score = calculateSustainabilityScore(metrics);
+        const report = generateSustainabilityReport(score, metrics);
+        
+        return { report };
+      }),
+  }),
+
+  anomalies: router({
+    detect: protectedProcedure
+      .query(async ({ ctx }) => {
+        const { getUserDevices } = await import('./db');
+        const { detectDevicesLeftOn, detectPhantomLoads } = await import('./anomalyDetection');
+        
+        const devices = await getUserDevices(ctx.user.id);
+        
+        // Mock patterns for demo (in production, calculate from historical data)
+        const patterns = devices.map(d => ({
+          deviceId: d.id,
+          deviceName: d.name,
+          avgPowerUsage: d.powerRating,
+          avgDailyRuntime: d.status === 'on' ? 8 : 2,
+          typicalOnTimes: ['09:00', '18:00'],
+          lastSeenActive: new Date(Date.now() - (d.status === 'on' ? 2 : 24) * 60 * 60 * 1000),
+        }));
+        
+        const deviceConsumption = devices.map(d => ({
+          deviceId: d.id,
+          deviceName: d.name,
+          powerUsage: d.status === 'off' ? Math.random() * 10 : d.powerRating,
+          status: d.status,
+        }));
+        
+        const leftOnAlerts = detectDevicesLeftOn(patterns, new Date());
+        const phantomAlerts = detectPhantomLoads(deviceConsumption);
+        
+        return [...leftOnAlerts, ...phantomAlerts];
+      }),
+  }),
+
   // User preferences
   preferences: router({
     get: protectedProcedure
