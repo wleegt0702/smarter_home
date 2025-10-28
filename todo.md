@@ -1,0 +1,51 @@
+# Smart Energy AI - Project TODO
+
+## Phase 1: Database Schema & Backend Foundation
+- [x] Design and implement database schema for devices, energy consumption, schedules, and agent decisions
+- [x] Create database migration and push schema
+- [x] Implement device CRUD operations in tRPC
+- [x] Add energy consumption tracking endpoints
+
+## Phase 2: AI Agent System
+- [x] Create AI agent framework with base agent class
+- [x] Implement Monitor Agent for tracking device usage
+- [x] Implement Optimizer Agent with LLM integration for schedule generation
+- [x] Implement Controller Agent for device control execution
+- [x] Implement Learning Agent for pattern recognition
+- [x] Add agent decision logging system
+
+## Phase 3: Device Integration & Control
+- [x] Create device simulation system for testing
+- [ ] Implement MQTT broker integration (optional for real devices)
+- [ ] Add Home Assistant API integration support
+- [x] Create device control API endpoints
+- [ ] Implement real-time device status updates via WebSocket
+
+## Phase 4: Optimization Engine
+- [x] Build energy cost calculation engine
+- [x] Implement schedule optimization algorithms
+- [x] Add electricity pricing integration (peak/off-peak)
+- [x] Create usage pattern analysis system
+- [x] Implement predictive scheduling based on historical data
+
+## Phase 5: Frontend Dashboard
+- [x] Design and implement dashboard layout with navigation
+- [x] Create device management interface (add/edit/delete devices)
+- [x] Build real-time energy monitoring dashboard with charts
+- [x] Implement schedule management UI
+- [x] Add AI agent activity log viewer
+- [x] Create settings page for user preferences
+- [x] Add manual device control interface
+
+## Phase 6: Testing & Polish
+- [ ] Test AI agent decision-making with various scenarios
+- [ ] Verify energy optimization calculations
+- [ ] Test device control simulation
+- [ ] Add error handling and user feedback
+- [ ] Create user documentation
+- [ ] Perform end-to-end testing
+
+## Phase 7: Deployment
+- [ ] Create first checkpoint with working MVP
+- [ ] Prepare deployment documentation
+- [ ] Add README with setup instructions

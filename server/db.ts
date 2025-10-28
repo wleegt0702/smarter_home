@@ -1,6 +1,22 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { 
+  InsertUser, 
+  users, 
+  devices, 
+  Device, 
+  InsertDevice,
+  energyConsumption,
+  InsertEnergyConsumption,
+  schedules,
+  Schedule,
+  InsertSchedule,
+  agentDecisions,
+  InsertAgentDecision,
+  userPreferences,
+  UserPreference,
+  InsertUserPreference
+} from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +105,170 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// ============ Device Management ============
+
+export async function createDevice(device: InsertDevice) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(devices).values(device);
+  return result;
+}
+
+export async function getUserDevices(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(devices).where(eq(devices.userId, userId));
+}
+
+export async function getDeviceById(deviceId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(devices).where(eq(devices.id, deviceId)).limit(1);
+  return result[0];
+}
+
+export async function updateDeviceStatus(deviceId: number, status: "on" | "off" | "scheduled" | "offline") {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(devices).set({ status, updatedAt: new Date() }).where(eq(devices.id, deviceId));
+}
+
+export async function deleteDevice(deviceId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(devices).where(eq(devices.id, deviceId));
+}
+
+// ============ Energy Consumption ============
+
+export async function recordEnergyConsumption(record: InsertEnergyConsumption) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.insert(energyConsumption).values(record);
+}
+
+export async function getDeviceEnergyHistory(deviceId: number, startDate: Date, endDate: Date) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select()
+    .from(energyConsumption)
+    .where(
+      and(
+        eq(energyConsumption.deviceId, deviceId),
+        gte(energyConsumption.timestamp, startDate),
+        lte(energyConsumption.timestamp, endDate)
+      )
+    )
+    .orderBy(desc(energyConsumption.timestamp));
+}
+
+export async function getTotalEnergyCost(userId: number, startDate: Date, endDate: Date) {
+  const db = await getDb();
+  if (!db) return 0;
+  
+  const result = await db.select({
+    totalCost: sql<number>`SUM(${energyConsumption.cost})`
+  })
+  .from(energyConsumption)
+  .innerJoin(devices, eq(energyConsumption.deviceId, devices.id))
+  .where(
+    and(
+      eq(devices.userId, userId),
+      gte(energyConsumption.timestamp, startDate),
+      lte(energyConsumption.timestamp, endDate)
+    )
+  );
+  
+  return result[0]?.totalCost || 0;
+}
+
+// ============ Schedules ============
+
+export async function createSchedule(schedule: InsertSchedule) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(schedules).values(schedule);
+  return result;
+}
+
+export async function getDeviceSchedules(deviceId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(schedules).where(eq(schedules.deviceId, deviceId));
+}
+
+export async function updateSchedule(scheduleId: number, updates: Partial<Schedule>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(schedules).set({ ...updates, updatedAt: new Date() }).where(eq(schedules.id, scheduleId));
+}
+
+export async function deleteSchedule(scheduleId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(schedules).where(eq(schedules.id, scheduleId));
+}
+
+export async function getActiveSchedules() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select()
+    .from(schedules)
+    .innerJoin(devices, eq(schedules.deviceId, devices.id))
+    .where(eq(schedules.enabled, 1));
+}
+
+// ============ Agent Decisions ============
+
+export async function logAgentDecision(decision: InsertAgentDecision) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.insert(agentDecisions).values(decision);
+}
+
+export async function getRecentAgentDecisions(limit: number = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select()
+    .from(agentDecisions)
+    .orderBy(desc(agentDecisions.timestamp))
+    .limit(limit);
+}
+
+export async function getAgentDecisionsByDevice(deviceId: number, limit: number = 20) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select()
+    .from(agentDecisions)
+    .where(eq(agentDecisions.deviceId, deviceId))
+    .orderBy(desc(agentDecisions.timestamp))
+    .limit(limit);
+}
+
+// ============ User Preferences ============
+
+export async function getUserPreferences(userId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(userPreferences).where(eq(userPreferences.userId, userId)).limit(1);
+  return result[0];
+}
+
+export async function upsertUserPreferences(prefs: InsertUserPreference) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.insert(userPreferences)
+    .values(prefs)
+    .onDuplicateKeyUpdate({
+      set: {
+        peakHourRate: prefs.peakHourRate,
+        offPeakHourRate: prefs.offPeakHourRate,
+        peakHoursStart: prefs.peakHoursStart,
+        peakHoursEnd: prefs.peakHoursEnd,
+        autoOptimization: prefs.autoOptimization,
+        comfortPriority: prefs.comfortPriority,
+        updatedAt: new Date()
+      }
+    });
+}

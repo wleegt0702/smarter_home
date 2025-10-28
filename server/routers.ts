@@ -1,7 +1,8 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { z } from "zod";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -17,12 +18,188 @@ export const appRouter = router({
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  // Device management
+  devices: router({
+    list: protectedProcedure.query(async ({ ctx }) => {
+      const { getUserDevices } = await import('./db');
+      return getUserDevices(ctx.user.id);
+    }),
+    create: protectedProcedure
+      .input(z.object({
+        name: z.string(),
+        type: z.enum(["aircon", "light", "kettle", "vacuum", "blinds", "other"]),
+        powerRating: z.number(),
+        location: z.string().optional(),
+        mqttTopic: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { createDevice } = await import('./db');
+        await createDevice({
+          userId: ctx.user.id,
+          ...input,
+          status: "off",
+          isSimulated: 1
+        });
+        return { success: true };
+      }),
+    delete: protectedProcedure
+      .input(z.object({ deviceId: z.number() }))
+      .mutation(async ({ input }) => {
+        const { deleteDevice } = await import('./db');
+        await deleteDevice(input.deviceId);
+        return { success: true };
+      }),
+    control: protectedProcedure
+      .input(z.object({
+        deviceId: z.number(),
+        action: z.enum(["on", "off"])
+      }))
+      .mutation(async ({ input }) => {
+        const { agentOrchestrator } = await import('./agents/AgentOrchestrator');
+        return agentOrchestrator.controlDevice(input.deviceId, input.action, false);
+      }),
+  }),
+
+  // Energy monitoring
+  energy: router({
+    deviceHistory: protectedProcedure
+      .input(z.object({
+        deviceId: z.number(),
+        days: z.number().default(7)
+      }))
+      .query(async ({ input }) => {
+        const { getDeviceEnergyHistory } = await import('./db');
+        const endDate = new Date();
+        const startDate = new Date(endDate.getTime() - input.days * 24 * 60 * 60 * 1000);
+        return getDeviceEnergyHistory(input.deviceId, startDate, endDate);
+      }),
+    totalCost: protectedProcedure
+      .input(z.object({
+        days: z.number().default(30)
+      }))
+      .query(async ({ ctx, input }) => {
+        const { getTotalEnergyCost } = await import('./db');
+        const endDate = new Date();
+        const startDate = new Date(endDate.getTime() - input.days * 24 * 60 * 60 * 1000);
+        const cost = await getTotalEnergyCost(ctx.user.id, startDate, endDate);
+        return { totalCost: cost, days: input.days };
+      }),
+  }),
+
+  // Schedules
+  schedules: router({
+    list: protectedProcedure
+      .input(z.object({ deviceId: z.number() }))
+      .query(async ({ input }) => {
+        const { getDeviceSchedules } = await import('./db');
+        return getDeviceSchedules(input.deviceId);
+      }),
+    create: protectedProcedure
+      .input(z.object({
+        deviceId: z.number(),
+        action: z.enum(["on", "off"]),
+        scheduledTime: z.string(),
+        daysOfWeek: z.array(z.number()),
+        enabled: z.number().default(1)
+      }))
+      .mutation(async ({ input }) => {
+        const { createSchedule } = await import('./db');
+        await createSchedule({
+          ...input,
+          daysOfWeek: JSON.stringify(input.daysOfWeek),
+          createdBy: "user",
+          optimizationScore: 0
+        });
+        return { success: true };
+      }),
+    delete: protectedProcedure
+      .input(z.object({ scheduleId: z.number() }))
+      .mutation(async ({ input }) => {
+        const { deleteSchedule } = await import('./db');
+        await deleteSchedule(input.scheduleId);
+        return { success: true };
+      }),
+  }),
+
+  // AI Agents
+  agents: router({
+    optimize: protectedProcedure
+      .input(z.object({
+        deviceIds: z.array(z.number()).optional()
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { agentOrchestrator } = await import('./agents/AgentOrchestrator');
+        return agentOrchestrator.optimizeSchedules(ctx.user.id, input.deviceIds);
+      }),
+    analyzePatterns: protectedProcedure
+      .query(async ({ ctx }) => {
+        const { agentOrchestrator } = await import('./agents/AgentOrchestrator');
+        return agentOrchestrator.analyzePatterns(ctx.user.id);
+      }),
+    getRecommendations: protectedProcedure
+      .query(async ({ ctx }) => {
+        const { agentOrchestrator } = await import('./agents/AgentOrchestrator');
+        return agentOrchestrator.getRecommendations(ctx.user.id);
+      }),
+    analyzeSavings: protectedProcedure
+      .query(async ({ ctx }) => {
+        const { agentOrchestrator } = await import('./agents/AgentOrchestrator');
+        return agentOrchestrator.analyzeSavings(ctx.user.id);
+      }),
+    fullOptimization: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        const { agentOrchestrator } = await import('./agents/AgentOrchestrator');
+        return agentOrchestrator.runFullOptimization(ctx.user.id);
+      }),
+    decisions: protectedProcedure
+      .input(z.object({ limit: z.number().default(50) }))
+      .query(async ({ input }) => {
+        const { getRecentAgentDecisions } = await import('./db');
+        return getRecentAgentDecisions(input.limit);
+      }),
+  }),
+
+  // Seed data (for demo)
+  seed: router({
+    createDemo: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        const { seedDemoData } = await import('./seedData');
+        const devices = await seedDemoData(ctx.user.id);
+        return { success: true, devicesCreated: devices.length };
+      }),
+  }),
+
+  // User preferences
+  preferences: router({
+    get: protectedProcedure
+      .query(async ({ ctx }) => {
+        const { getUserPreferences } = await import('./db');
+        return getUserPreferences(ctx.user.id);
+      }),
+    update: protectedProcedure
+      .input(z.object({
+        peakHourRate: z.number().optional(),
+        offPeakHourRate: z.number().optional(),
+        peakHoursStart: z.string().optional(),
+        peakHoursEnd: z.string().optional(),
+        autoOptimization: z.number().optional(),
+        comfortPriority: z.number().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { upsertUserPreferences, getUserPreferences } = await import('./db');
+        const existing = await getUserPreferences(ctx.user.id);
+        await upsertUserPreferences({
+          userId: ctx.user.id,
+          peakHourRate: input.peakHourRate ?? existing?.peakHourRate ?? 30,
+          offPeakHourRate: input.offPeakHourRate ?? existing?.offPeakHourRate ?? 15,
+          peakHoursStart: input.peakHoursStart ?? existing?.peakHoursStart ?? "18:00",
+          peakHoursEnd: input.peakHoursEnd ?? existing?.peakHoursEnd ?? "22:00",
+          autoOptimization: input.autoOptimization ?? existing?.autoOptimization ?? 1,
+          comfortPriority: input.comfortPriority ?? existing?.comfortPriority ?? 50,
+        });
+        return { success: true };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
