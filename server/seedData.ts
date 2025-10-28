@@ -21,6 +21,7 @@ export async function seedDemoData(userId: number) {
 
   // Create demo devices
   const devices = [
+    // Original devices
     {
       userId,
       name: "Living Room Aircon",
@@ -73,6 +74,196 @@ export async function seedDemoData(userId: number) {
       powerRating: 40,
       location: "Hallway",
       status: "off" as const,
+      isSimulated: 1
+    },
+    // New devices
+    {
+      userId,
+      name: "Washing Machine",
+      type: "other" as const,
+      powerRating: 1200,
+      location: "Laundry Room",
+      status: "off" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "OSIM Massage Chair",
+      type: "other" as const,
+      powerRating: 300,
+      location: "Living Room",
+      status: "off" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "Samsung TV",
+      type: "other" as const,
+      powerRating: 150,
+      location: "Living Room",
+      status: "off" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "Prism TV",
+      type: "other" as const,
+      powerRating: 120,
+      location: "Bedroom",
+      status: "off" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "Sound System",
+      type: "other" as const,
+      powerRating: 200,
+      location: "Living Room",
+      status: "off" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "Karaoke Set",
+      type: "other" as const,
+      powerRating: 250,
+      location: "Entertainment Room",
+      status: "off" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "Disco Lights",
+      type: "light" as const,
+      powerRating: 100,
+      location: "Entertainment Room",
+      status: "off" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "Ambient Lights",
+      type: "light" as const,
+      powerRating: 30,
+      location: "Living Room",
+      status: "off" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "Main Fridge",
+      type: "other" as const,
+      powerRating: 150,
+      location: "Kitchen",
+      status: "on" as const, // Fridges should always be on
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "Bar Fridge",
+      type: "other" as const,
+      powerRating: 80,
+      location: "Entertainment Room",
+      status: "on" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "Wine Cooler",
+      type: "other" as const,
+      powerRating: 100,
+      location: "Dining Room",
+      status: "on" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "AlienWare Gaming PC",
+      type: "other" as const,
+      powerRating: 500,
+      location: "Study Room",
+      status: "off" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "Water Heater",
+      type: "other" as const,
+      powerRating: 3000,
+      location: "Bathroom",
+      status: "off" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "Macbook Pro Laptop",
+      type: "other" as const,
+      powerRating: 100,
+      location: "Study Room",
+      status: "off" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "LG Gram Laptop",
+      type: "other" as const,
+      powerRating: 65,
+      location: "Bedroom",
+      status: "off" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "Wifi Router",
+      type: "other" as const,
+      powerRating: 20,
+      location: "Study Room",
+      status: "on" as const, // Router should always be on
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "NetGear Access Point",
+      type: "other" as const,
+      powerRating: 15,
+      location: "Hallway",
+      status: "on" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "Induction Cooker",
+      type: "other" as const,
+      powerRating: 2000,
+      location: "Kitchen",
+      status: "off" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "Air Purifier",
+      type: "other" as const,
+      powerRating: 60,
+      location: "Bedroom",
+      status: "off" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "Portable Air Conditioner",
+      type: "aircon" as const,
+      powerRating: 1200,
+      location: "Study Room",
+      status: "off" as const,
+      isSimulated: 1
+    },
+    {
+      userId,
+      name: "Phone Chargers",
+      type: "other" as const,
+      powerRating: 25,
+      location: "Bedroom",
+      status: "on" as const,
       isSimulated: 1
     }
   ];

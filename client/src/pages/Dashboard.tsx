@@ -20,6 +20,16 @@ export default function Dashboard() {
     }
   });
 
+  const resetMutation = trpc.seed.resetDemo.useMutation({
+    onSuccess: (data) => {
+      toast.success(`Reset complete! ${data.devicesDeleted} devices removed, ${data.devicesCreated} new devices created.`);
+      window.location.reload();
+    },
+    onError: (error) => {
+      toast.error(`Failed to reset demo data: ${error.message}`);
+    }
+  });
+
   const optimizeMutation = trpc.agents.fullOptimization.useMutation({
     onSuccess: (data) => {
       toast.success(`Optimization complete! ${data.optimization.schedules.length} schedules created.`);
@@ -35,6 +45,12 @@ export default function Dashboard() {
 
   const handleCreateDemo = () => {
     seedMutation.mutate();
+  };
+
+  const handleResetDemo = () => {
+    if (confirm("This will delete all existing devices and create 27 new demo devices. Continue?")) {
+      resetMutation.mutate();
+    }
   };
 
   if (devicesLoading) {
@@ -68,7 +84,7 @@ export default function Dashboard() {
               Create demo devices to explore the Smart Energy AI system
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex gap-3">
             <Button onClick={handleCreateDemo} disabled={seedMutation.isPending}>
               {seedMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Create Demo Data
@@ -168,6 +184,14 @@ export default function Dashboard() {
                   View AI Insights
                 </Button>
               </Link>
+              <Button 
+                variant="outline"
+                onClick={handleResetDemo}
+                disabled={resetMutation.isPending}
+              >
+                {resetMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Reset Demo Data
+              </Button>
             </CardContent>
           </Card>
 

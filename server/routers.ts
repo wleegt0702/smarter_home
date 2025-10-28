@@ -167,6 +167,21 @@ export const appRouter = router({
         const devices = await seedDemoData(ctx.user.id);
         return { success: true, devicesCreated: devices.length };
       }),
+    resetDemo: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        const { getUserDevices, deleteDevice } = await import('./db');
+        const { seedDemoData } = await import('./seedData');
+        
+        // Delete all existing devices
+        const existingDevices = await getUserDevices(ctx.user.id);
+        for (const device of existingDevices) {
+          await deleteDevice(device.id);
+        }
+        
+        // Create new demo data
+        const devices = await seedDemoData(ctx.user.id);
+        return { success: true, devicesCreated: devices.length, devicesDeleted: existingDevices.length };
+      }),
   }),
 
   // User preferences
