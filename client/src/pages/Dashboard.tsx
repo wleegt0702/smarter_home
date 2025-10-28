@@ -1,13 +1,15 @@
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Zap, TrendingDown, Bot, Sparkles, Loader2 } from "lucide-react";
+import { Zap, TrendingDown, Bot, Sparkles, Loader2, Leaf, TrendingUp, ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { Link } from "wouter";
 import { toast } from "sonner";
 
 export default function Dashboard() {
   const { data: devices, isLoading: devicesLoading } = trpc.devices.list.useQuery();
   const { data: energyCost } = trpc.energy.totalCost.useQuery({ days: 30 });
+  const { data: energyStats } = trpc.energy.stats.useQuery({ days: 30 });
+  const { data: monthlyComparison } = trpc.energy.monthlyComparison.useQuery();
   const { data: preferences } = trpc.preferences.get.useQuery();
   
   const seedMutation = trpc.seed.createDemo.useMutation({
@@ -109,7 +111,7 @@ export default function Dashboard() {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  ${((energyCost?.totalCost || 0) / 100).toFixed(2)}
+                  ${((energyCost?.cost || 0) / 100).toFixed(2)}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   Last 30 days
@@ -119,15 +121,15 @@ export default function Dashboard() {
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Peak Hour Rate</CardTitle>
-                <Sparkles className="h-4 w-4 text-muted-foreground" />
+                <CardTitle className="text-sm font-medium">Carbon Emissions</CardTitle>
+                <Leaf className="h-4 w-4 text-green-600" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {preferences?.peakHourRate || 30}¢
+                  {energyStats?.carbonEmissionKg.toFixed(1) || 0} kg
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  per kWh
+                  CO₂ last 30 days
                 </p>
               </CardContent>
             </Card>
@@ -186,6 +188,76 @@ export default function Dashboard() {
               </Button>
             </CardContent>
           </Card>
+
+          {/* Monthly Comparison */}
+          {monthlyComparison && monthlyComparison.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Month-on-Month Trends</CardTitle>
+                <CardDescription>
+                  Track your energy consumption and carbon footprint over time
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {monthlyComparison.map((month, index) => {
+                    const prevMonth = index > 0 ? monthlyComparison[index - 1] : null;
+                    const costChange = prevMonth 
+                      ? ((month.totalCost - prevMonth.totalCost) / prevMonth.totalCost * 100)
+                      : 0;
+                    const carbonChange = prevMonth
+                      ? ((month.carbonEmissionKg - prevMonth.carbonEmissionKg) / prevMonth.carbonEmissionKg * 100)
+                      : 0;
+                    
+                    return (
+                      <div key={month.month} className="flex items-center justify-between p-4 rounded-lg border">
+                        <div>
+                          <p className="font-semibold text-lg">{month.month}</p>
+                          <div className="flex gap-4 mt-2 text-sm">
+                            <div>
+                              <span className="text-muted-foreground">Cost: </span>
+                              <span className="font-medium">${(month.totalCost / 100).toFixed(2)}</span>
+                              {prevMonth && (
+                                <span className={`ml-2 inline-flex items-center text-xs ${
+                                  costChange < 0 ? 'text-green-600' : 'text-red-600'
+                                }`}>
+                                  {costChange < 0 ? <ArrowDownRight className="h-3 w-3 mr-1" /> : <ArrowUpRight className="h-3 w-3 mr-1" />}
+                                  {Math.abs(costChange).toFixed(1)}%
+                                </span>
+                              )}
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground">CO₂: </span>
+                              <span className="font-medium">{month.carbonEmissionKg.toFixed(1)} kg</span>
+                              {prevMonth && (
+                                <span className={`ml-2 inline-flex items-center text-xs ${
+                                  carbonChange < 0 ? 'text-green-600' : 'text-red-600'
+                                }`}>
+                                  {carbonChange < 0 ? <ArrowDownRight className="h-3 w-3 mr-1" /> : <ArrowUpRight className="h-3 w-3 mr-1" />}
+                                  {Math.abs(carbonChange).toFixed(1)}%
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm text-muted-foreground">Energy</p>
+                          <p className="font-semibold">{month.totalKwh.toFixed(1)} kWh</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-4 p-3 bg-green-50 dark:bg-green-950 rounded-lg">
+                  <p className="text-sm text-green-800 dark:text-green-200">
+                    <Leaf className="inline h-4 w-4 mr-1" />
+                    <strong>Environmental Impact:</strong> Your monthly emissions are equivalent to driving{' '}
+                    {((energyStats?.carbonEmissionKg || 0) * 2.5).toFixed(0)} km in a car.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Recent Devices */}
           <Card>

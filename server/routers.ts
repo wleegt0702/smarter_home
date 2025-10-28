@@ -82,7 +82,22 @@ export const appRouter = router({
         const endDate = new Date();
         const startDate = new Date(endDate.getTime() - input.days * 24 * 60 * 60 * 1000);
         const cost = await getTotalEnergyCost(ctx.user.id, startDate, endDate);
-        return { totalCost: cost, days: input.days };
+        return { cost };
+      }),
+    stats: protectedProcedure
+      .input(z.object({
+        days: z.number().default(30)
+      }))
+      .query(async ({ ctx, input }) => {
+        const { getEnergyStats } = await import('./db');
+        const endDate = new Date();
+        const startDate = new Date(endDate.getTime() - input.days * 24 * 60 * 60 * 1000);
+        return getEnergyStats(ctx.user.id, startDate, endDate);
+      }),
+    monthlyComparison: protectedProcedure
+      .query(async ({ ctx }) => {
+        const { getMonthlyComparison } = await import('./db');
+        return getMonthlyComparison(ctx.user.id);
       }),
   }),
 

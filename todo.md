@@ -63,3 +63,7 @@
 ## Bugs to Fix
 - [x] Fix energy consumption insert error when resetting demo data
 - [x] Extend historical energy data generation from 30 days to 90 days (3 months)
+- [x] Add carbon emission tracking to dashboard based on energy consumption
+- [x] Implement month-on-month comparison showing cost and emission improvements
+- [x] Add environmental impact metrics (trees equivalent, car miles, etc)
+- [x] Create trend charts showing monthly improvements over 3-month period

@@ -185,6 +185,64 @@ export async function getTotalEnergyCost(userId: number, startDate: Date, endDat
   return result[0]?.totalCost || 0;
 }
 
+export async function getEnergyStats(userId: number, startDate: Date, endDate: Date) {
+  const db = await getDb();
+  if (!db) return { totalCost: 0, totalKwh: 0, carbonEmissionKg: 0 };
+  
+  const result = await db.select({
+    totalCost: sql<number>`SUM(${energyConsumption.cost})`,
+    totalPowerUsage: sql<number>`SUM(${energyConsumption.powerUsage})`
+  })
+  .from(energyConsumption)
+  .innerJoin(devices, eq(energyConsumption.deviceId, devices.id))
+  .where(
+    and(
+      eq(devices.userId, userId),
+      gte(energyConsumption.timestamp, startDate),
+      lte(energyConsumption.timestamp, endDate)
+    )
+  );
+  
+  const totalCost = result[0]?.totalCost || 0;
+  const totalPowerUsage = result[0]?.totalPowerUsage || 0;
+  
+  // Convert watt-hours to kWh (assuming each record is 1 hour of usage)
+  const totalKwh = totalPowerUsage / 1000;
+  
+  // Carbon emission factor: 0.5 kg CO2 per kWh (average global grid)
+  const carbonEmissionKg = totalKwh * 0.5;
+  
+  return {
+    totalCost,
+    totalKwh: Math.round(totalKwh * 100) / 100,
+    carbonEmissionKg: Math.round(carbonEmissionKg * 100) / 100
+  };
+}
+
+export async function getMonthlyComparison(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const now = new Date();
+  const months = [];
+  
+  // Get last 3 months
+  for (let i = 2; i >= 0; i--) {
+    const monthStart = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 0, 23, 59, 59);
+    
+    const stats = await getEnergyStats(userId, monthStart, monthEnd);
+    
+    months.push({
+      month: monthStart.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+      monthIndex: now.getMonth() - i,
+      ...stats
+    });
+  }
+  
+  return months;
+}
+
 // ============ Schedules ============
 
 export async function createSchedule(schedule: InsertSchedule) {
