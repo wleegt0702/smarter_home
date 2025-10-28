@@ -62,3 +62,4 @@
 
 ## Bugs to Fix
 - [x] Fix energy consumption insert error when resetting demo data
+- [x] Extend historical energy data generation from 30 days to 90 days (3 months)

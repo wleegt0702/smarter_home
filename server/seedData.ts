@@ -277,12 +277,12 @@ export async function seedDemoData(userId: number) {
     }
   }
 
-  // Generate historical energy consumption data (last 30 days with realistic patterns)
+  // Generate historical energy consumption data (last 90 days / 3 months with realistic patterns)
   const now = new Date();
-  const daysToGenerate = 30;
+  const daysToGenerate = 90;
   
   for (const device of createdDevices) {
-    console.log(`[Seed] Generating 30-day history for: ${device.name}`);
+    console.log(`[Seed] Generating 90-day history for: ${device.name}`);
     
     for (let daysAgo = daysToGenerate; daysAgo >= 0; daysAgo--) {
       const date = new Date(now);
