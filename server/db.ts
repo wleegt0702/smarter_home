@@ -111,7 +111,10 @@ export async function createDevice(device: InsertDevice) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   const result = await db.insert(devices).values(device);
-  return result;
+  // Get the inserted device with its auto-generated ID
+  const insertedId = Number(result[0].insertId);
+  const insertedDevice = await getDeviceById(insertedId);
+  return insertedDevice;
 }
 
 export async function getUserDevices(userId: number) {

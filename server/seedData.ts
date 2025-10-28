@@ -269,12 +269,12 @@ export async function seedDemoData(userId: number) {
   ];
 
   const createdDevices = [];
-  for (let i = 0; i < devices.length; i++) {
-    const device = devices[i];
-    await createDevice(device);
-    // Assume sequential IDs starting from 1 for demo purposes
-    createdDevices.push({ ...device, id: i + 1 });
-    console.log(`[Seed] Created device: ${device.name}`);
+  for (const device of devices) {
+    const created = await createDevice(device);
+    if (created) {
+      createdDevices.push(created);
+      console.log(`[Seed] Created device: ${device.name} (ID: ${created.id})`);
+    }
   }
 
   // Generate historical energy consumption data (last 30 days with realistic patterns)

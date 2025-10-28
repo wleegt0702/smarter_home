@@ -59,3 +59,6 @@
 - [x] Make "Create Demo Data" automatically reset existing devices instead of requiring separate reset button
 - [x] Generate historical energy consumption data for all devices to show realistic monthly costs
 - [x] Enhance LLM optimization to analyze usage patterns and provide smarter scheduling recommendations
+
+## Bugs to Fix
+- [x] Fix energy consumption insert error when resetting demo data
