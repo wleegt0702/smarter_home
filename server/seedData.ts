@@ -277,38 +277,98 @@ export async function seedDemoData(userId: number) {
     console.log(`[Seed] Created device: ${device.name}`);
   }
 
-  // Generate historical energy consumption data (last 7 days)
+  // Generate historical energy consumption data (last 30 days with realistic patterns)
   const now = new Date();
-  const daysToGenerate = 7;
+  const daysToGenerate = 30;
   
   for (const device of createdDevices) {
-    // Generate random usage patterns
-    for (let day = 0; day < daysToGenerate; day++) {
-      const recordsPerDay = Math.floor(Math.random() * 10) + 5; // 5-15 records per day
+    console.log(`[Seed] Generating 30-day history for: ${device.name}`);
+    
+    for (let daysAgo = daysToGenerate; daysAgo >= 0; daysAgo--) {
+      const date = new Date(now);
+      date.setDate(date.getDate() - daysAgo);
+      const dayOfWeek = date.getDay();
+      const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
       
-      for (let i = 0; i < recordsPerDay; i++) {
-        const timestamp = new Date(now.getTime() - (day * 24 * 60 * 60 * 1000) - (Math.random() * 24 * 60 * 60 * 1000));
+      // Generate realistic usage patterns based on device type
+      let usageHours: number[] = [];
+      
+      // Always-on devices
+      if (['Main Fridge', 'Bar Fridge', 'Wine Cooler', 'Wifi Router', 'NetGear Access Point', 'Phone Chargers'].includes(device.name)) {
+        usageHours = Array.from({length: 24}, (_, i) => i); // All 24 hours
+      }
+      // Air conditioners - hot hours
+      else if (device.type === 'aircon') {
+        usageHours = isWeekend ? [10,11,12,13,14,15,19,20,21,22,23] : [19,20,21,22,23];
+      }
+      // Lights - morning and evening
+      else if (device.type === 'light') {
+        usageHours = [6,7,18,19,20,21,22,23];
+      }
+      // Water heater - morning showers
+      else if (device.name === 'Water Heater') {
+        usageHours = [6,7,8];
+      }
+      // Entertainment - evening
+      else if (['Samsung TV', 'Prism TV', 'Sound System', 'Karaoke Set', 'Disco Lights', 'OSIM Massage Chair'].includes(device.name)) {
+        usageHours = isWeekend ? [14,15,16,19,20,21,22] : [19,20,21,22];
+      }
+      // Computers - work + evening
+      else if (['AlienWare Gaming PC', 'Macbook Pro Laptop', 'LG Gram Laptop'].includes(device.name)) {
+        usageHours = isWeekend ? [10,11,14,15,20,21,22] : [9,10,11,14,15,16,20,21,22];
+      }
+      // Kitchen - meal times
+      else if (['Kitchen Kettle', 'Induction Cooker'].includes(device.name)) {
+        usageHours = [7,12,18];
+      }
+      // Washing machine - weekends mostly
+      else if (device.name === 'Washing Machine') {
+        usageHours = isWeekend ? [10,14] : Math.random() > 0.7 ? [19] : [];
+      }
+      // Vacuum - occasional
+      else if (device.name === 'Robot Vacuum') {
+        usageHours = Math.random() > 0.5 ? [10] : [];
+      }
+      // Air purifier - continuous during day
+      else if (device.name === 'Air Purifier') {
+        usageHours = [8,9,10,11,12,13,14,15,16,17,18,19,20,21,22];
+      }
+      // Other devices - random usage
+      else {
+        const count = Math.floor(Math.random() * 3) + 1;
+        usageHours = Array.from({length: count}, () => Math.floor(Math.random() * 16) + 7);
+      }
+      
+      // Record consumption for each usage hour
+      for (const hour of usageHours) {
+        const timestamp = new Date(date);
+        timestamp.setHours(hour, Math.floor(Math.random() * 60), 0, 0);
         
-        // Simulate varying power usage (0-100% of rated power)
-        const powerUsage = Math.floor(Math.random() * device.powerRating);
+        const isPeakHour = hour >= 18 && hour < 22;
+        const rate = isPeakHour ? 30 : 15; // cents per kWh
+        const energyKwh = device.powerRating / 1000;
         
-        // Calculate cost (simplified)
-        const hour = timestamp.getHours();
-        const isPeakHour = hour >= 18 && hour <= 22;
-        const rate = isPeakHour ? 30 : 15;
-        const cost = Math.round((powerUsage / 1000) * rate);
+        // Duration varies by device type
+        let duration = 60; // default 1 hour
+        if (['Kitchen Kettle', 'Induction Cooker'].includes(device.name)) {
+          duration = 15; // 15 minutes
+        } else if (device.name === 'Water Heater') {
+          duration = 30; // 30 minutes
+        } else if (device.name === 'Washing Machine') {
+          duration = 90; // 1.5 hours
+        }
+        
+        const cost = Math.round(energyKwh * (duration / 60) * rate);
         
         await recordEnergyConsumption({
           deviceId: device.id,
           timestamp,
-          powerUsage,
+          powerUsage: device.powerRating,
           cost,
-          agentControlled: Math.random() > 0.7 ? 1 : 0 // 30% AI controlled
+          agentControlled: 0 // Historical data is manual
         });
       }
     }
-    
-    console.log(`[Seed] Generated energy history for: ${device.name}`);
   }
 
   console.log(`[Seed] Demo data creation complete!`);
