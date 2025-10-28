@@ -98,3 +98,7 @@
 - [x] Add weather forecast display for Singapore
 - [x] Display sunrise/sunset times from API for smart lighting control
 - [x] Add health advisory messages based on air quality status
+
+## UI Updates
+- [x] Change GPT-4.1-mini to Claude in Simulation page
+- [x] Change GPT-3.5 Turbo to DeepSeek in Simulation page

@@ -27,16 +27,16 @@ const LLM_MODELS = [
     quality: "Excellent"
   },
   {
-    id: "gpt-4.1-mini",
-    name: "GPT-4.1-mini",
+    id: "claude",
+    name: "Claude",
     description: "Balanced performance and cost",
     costPerToken: 0.0000015,
     speed: "Fast",
     quality: "Very Good"
   },
   {
-    id: "gpt-3.5-turbo",
-    name: "GPT-3.5 Turbo",
+    id: "deepseek",
+    name: "DeepSeek",
     description: "Fastest and most cost-effective",
     costPerToken: 0.0000005,
     speed: "Very Fast",
@@ -57,7 +57,7 @@ interface SimulationResult {
 }
 
 export default function Simulation() {
-  const [selectedModels, setSelectedModels] = useState<string[]>(["gpt-4.1-mini"]);
+  const [selectedModels, setSelectedModels] = useState<string[]>(["claude"]);
   const [isRunning, setIsRunning] = useState(false);
   const [results, setResults] = useState<SimulationResult[]>([]);
 
@@ -93,7 +93,7 @@ export default function Simulation() {
       // Different models have different optimization quality
       const qualityMultiplier = 
         modelId === "gpt-4o" ? 1.2 :
-        modelId === "gpt-4.1-mini" ? 1.0 :
+        modelId === "claude" ? 1.0 :
         0.85;
 
       const energySavings = baseEnergySavings * qualityMultiplier;
